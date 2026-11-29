@@ -1,28 +1,10 @@
-# Stage 1: Build the React frontend
-FROM node:20-alpine AS frontend-builder
-
-WORKDIR /app/frontend
-
-COPY frontend/package*.json ./
-RUN npm ci
-
-COPY frontend/ ./
-RUN npm run build
-
-
-# Stage 2: Production Backend
 FROM node:20-alpine
+RUN apk add --no-cache python3 openjdk17-jdk g++
 
-WORKDIR /app/backend
-
+WORKDIR /app
 COPY backend/package*.json ./
-RUN npm ci --omit=dev
-
+RUN npm install --omit=dev --no-audit --no-fund
 COPY backend/ ./
 
-# Copy the Vite build output generated at /app/backend/public
-COPY --from=frontend-builder /app/backend/public ./public
-
 EXPOSE 3000
-
 CMD ["node", "server.js"]
